@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cin7 Mirror · Admin</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #667085; --line: #e4e7ec;
+    --accent: #2f6fde; --ok: #16794a; --ok-bg: #e7f6ee; --warn: #9a5b00; --warn-bg: #fff4e0;
+    --bad: #b42318; --bad-bg: #fdecea; --chip: #f1f3f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --panel: #171b21; --text: #e6e9ee; --muted: #98a2b3; --line: #2a3039;
+      --accent: #6b9cff; --ok: #5fd39a; --ok-bg: #12301f; --warn: #f5b754; --warn-bg: #33270f;
+      --bad: #ff8a80; --bad-bg: #3a1714; --chip: #222831;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header .spacer { flex: 1; }
+  header .who { color: var(--muted); font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--bad); }
+  button.small { padding: 3px 9px; font-size: 12.5px; }
+  input, select, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  textarea { resize: vertical; min-height: 64px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .panel-head h2 { font-size: 14px; margin: 0; font-weight: 650; flex: 1; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 14px; color: var(--muted); font-weight: 550; }
+  .tabs button[aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 550; font-size: 12.5px; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .sub, .sub { color: var(--muted); font-size: 12.5px; }
+  td.actions { white-space: nowrap; text-align: right; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .chip { display: inline-block; background: var(--chip); border-radius: 6px; padding: 1px 7px; margin: 1px 4px 1px 0; font-size: 12.5px; white-space: nowrap; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .s2 { color: var(--ok); } .s4 { color: var(--warn); } .s5 { color: var(--bad); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; color: var(--muted); font-size: 13px; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  .notice { padding: 12px 16px; margin-bottom: 16px; border-radius: 10px; font-size: 13.5px; background: var(--bad-bg); color: var(--bad); }
+  .login { max-width: 380px; margin: 10vh auto; padding: 26px; }
+  .login h2 { margin: 0 0 4px; font-size: 18px; }
+  .login p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 600; }
+  .field .hint { font-size: 12px; color: var(--muted); }
+  .field input, .field select, .field textarea { width: 100%; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13.5px; }
+  .err { color: var(--bad); font-size: 13px; min-height: 1em; margin-bottom: 8px; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); padding: 22px; width: min(560px, 94vw); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog h3 { margin: 0 0 14px; font-size: 16px; }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .keybox { display: flex; gap: 8px; margin: 10px 0 14px; }
+  .keybox input { flex: 1; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  .warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .stack > * + * { margin-top: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cin7 Mirror · Admin</h1>
+  <span class="spacer"></span>
+  <a href="/">Item summary</a>
+  <a href="/docs">API docs</a>
+  <span class="who" id="who" hidden></span>
+  <button id="change-pw" type="button" hidden>Change password</button>
+  <button id="logout" type="button" hidden>Sign out</button>
+</header>
+
+<main>
+  <div id="notice" class="notice" hidden></div>
+
+  <form id="login-form" class="panel login" hidden>
+    <h2>Sign in</h2>
+    <p>Admin console for API keys, users and the access log.</p>
+    <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="login-pw">Password</label><input id="login-pw" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="login-err"></div>
+    <button class="primary" type="submit" style="width:100%">Sign in</button>
+    <p class="sub" style="margin:14px 0 0">First admin: <code>python -m app.cli create-user you@example.com</code></p>
+  </form>
+
+  <div id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="keys" aria-selected="true">API keys</button>
+      <button role="tab" data-tab="logs" aria-selected="false">Access log</button>
+      <button role="tab" data-tab="users" aria-selected="false">Users</button>
+    </nav>
+
+    <!-- API keys -->
+    <section data-panel="keys">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>API keys</h2>
+          <label class="check" style="margin:0"><input type="checkbox" id="show-revoked"> Show revoked</label>
+          <button class="primary admin-only" id="new-key" type="button">New key</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Name</th><th>Status</th><th>Grants</th><th>Allowed from</th><th class="num">Today</th><th>Last used</th><th></th></tr></thead>
+            <tbody id="keys"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Access log -->
+    <section data-panel="logs" hidden>
+      <div class="panel">
+        <div class="panel-head"><h2>API usage · last 24 hours</h2></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Key</th><th class="num">Requests</th><th class="num">Denied (4xx)</th><th class="num">Errors (5xx)</th><th class="num">Avg ms</th><th>Last request</th></tr></thead>
+            <tbody id="usage"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Requests</h2><button id="logs-refresh" type="button" class="small">Refresh</button></div>
+        <form class="toolbar" id="log-filters">
+          <select id="f-client" aria-label="API key"><option value="">All keys</option></select>
+          <select id="f-kind" aria-label="Kind">
+            <option value="">API + console</option><option value="api">API (/v1)</option><option value="console">Console</option>
+          </select>
+          <select id="f-status" aria-label="Status">
+            <option value="">Any status</option><option>2xx</option><option>4xx</option><option>5xx</option><option>401</option><option>403</option><option>429</option>
+          </select>
+          <input id="f-path" type="search" placeholder="Path contains…" aria-label="Path">
+          <input id="f-ip" type="search" placeholder="IP" aria-label="IP" style="width:130px">
+          <input id="f-since" type="datetime-local" aria-label="Since">
+          <button class="primary" type="submit">Filter</button>
+        </form>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Time</th><th>Who</th><th>Request</th><th class="num">Status</th><th class="num">ms</th><th>From</th></tr></thead>
+            <tbody id="logs"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="log-info"></span>
+          <span><button id="log-prev" type="button" disabled>‹ Newer</button> <button id="log-next" type="button" disabled>Older ›</button></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section data-panel="users" hidden>
+      <div class="panel">
+        <div class="panel-head"><h2>Console users</h2><button class="primary admin-only" id="new-user" type="button">New user</button></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
+            <tbody id="users"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Create / edit key -->
+<dialog id="key-dialog">
+  <form id="key-form" method="dialog">
+    <h3 id="key-title">New API key</h3>
+    <div class="field"><label for="k-name">Name</label><input id="k-name" required placeholder="e.g. Shopify storefront"></div>
+    <div class="field"><label for="k-notes">Notes</label><input id="k-notes" placeholder="Who owns it, what it is for"></div>
+    <label class="check"><input type="checkbox" id="k-cost"> Can see cost prices (<code>read:cost</code>)</label>
+    <div class="row2">
+      <div class="field"><label for="k-rate">Requests / minute</label><input id="k-rate" type="number" min="1" placeholder="default"><span class="hint" id="k-rate-hint"></span></div>
+      <div class="field"><label for="k-quota">Requests / day</label><input id="k-quota" type="number" min="1" placeholder="unlimited"><span class="hint">Resets 00:00 UTC</span></div>
+    </div>
+    <div class="field">
+      <label for="k-origins">Allowed websites (browser use)</label>
+      <textarea id="k-origins" placeholder="https://shop.example.com&#10;https://www.example.com"></textarea>
+      <span class="hint">One per line. Needed if a web page calls the API directly from the visitor's browser. Leave empty for server-to-server keys. <code>*</code> = any site.</span>
+    </div>
+    <div class="field">
+      <label for="k-ips">Allowed IPs</label>
+      <textarea id="k-ips" placeholder="203.0.113.10&#10;198.51.100.0/24"></textarea>
+      <span class="hint">IP addresses or CIDR ranges, one per line. Empty = any IP. Best for server-to-server keys.</span>
+    </div>
+    <div class="field"><label for="k-expires">Expires</label><input id="k-expires" type="date"><span class="hint">Empty = never</span></div>
+    <div class="err" id="key-err"></div>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit" id="key-save">Create key</button></div>
+  </form>
+</dialog>
+
+<!-- Show new key once -->
+<dialog id="secret-dialog">
+  <h3>Key created</h3>
+  <p class="sub" style="margin:0">Copy it now. It is shown only once and cannot be recovered; if lost, revoke it and create a new one.</p>
+  <div class="keybox"><input id="secret" readonly><button type="button" id="copy-secret">Copy</button></div>
+  <div class="warnbox" id="secret-browser-warn" hidden>This key is allowed on websites, so it will be visible in page source. Keep its grants narrow (no cost prices, a daily quota).</div>
+  <div class="actions"><button class="primary" type="button" data-close>Done</button></div>
+</dialog>
+
+<!-- Create user -->
+<dialog id="user-dialog">
+  <form id="user-form" method="dialog">
+    <h3>New user</h3>
+    <div class="field"><label for="u-email">Email</label><input id="u-email" type="email" required></div>
+    <div class="field"><label for="u-name">Name</label><input id="u-name"></div>
+    <div class="field"><label for="u-role">Role</label>
+      <select id="u-role"><option value="viewer">Viewer: can see keys and the access log</option><option value="admin">Admin: can also create keys and users</option></select></div>
+    <div class="field"><label for="u-pw">Initial password</label><input id="u-pw" type="password" minlength="10" required autocomplete="new-password"><span class="hint">At least 10 characters. Share it securely.</span></div>
+    <div class="err" id="user-err"></div>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Create user</button></div>
+  </form>
+</dialog>
+
+<!-- Password -->
+<dialog id="pw-dialog">
+  <form id="pw-form" method="dialog">
+    <h3 id="pw-title">Change password</h3>
+    <div class="field" id="pw-current-field"><label for="pw-current">Current password</label><input id="pw-current" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" minlength="10" required autocomplete="new-password"><span class="hint">At least 10 characters.</span></div>
+    <div class="err" id="pw-err"></div>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LOG_PAGE = 100;
+  const state = { me: null, tab: "keys", logPage: 1, keys: [], defaultRate: null };
+  const dt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
+  const nf = new Intl.NumberFormat();
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") node.className = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of children.flat()) if (c != null && c !== false) node.append(c instanceof Node ? c : String(c));
+    return node;
+  }
+
+  class AuthError extends Error {}
+
+  async function call(method, path, body) {
+    const opts = { method, headers: {}, credentials: "same-origin" };
+    if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    const res = await fetch(path, opts);
+    if (res.status === 401 && path !== "/auth/login" && path !== "/auth/password") throw new AuthError();
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      let msg = data.detail;
+      if (Array.isArray(msg)) msg = msg.map((d) => `${d.loc?.slice(-1)[0]}: ${d.msg}`).join("; ");
+      throw new Error(msg || `${res.status} ${res.statusText}`);
+    }
+    return data;
+  }
+
+  function notice(text) { $("notice").textContent = text || ""; $("notice").hidden = !text; }
+
+  async function guarded(fn) {
+    try { notice(""); await fn(); }
+    catch (e) { if (e instanceof AuthError) showLogin(); else notice(e.message); }
+  }
+
+  function when(iso) { return iso ? dt.format(new Date(iso)) : "–"; }
+  function ago(iso) {
+    if (!iso) return "never";
+    const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins} min ago`;
+    const h = Math.round(mins / 60);
+    return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+  }
+  const lines = (s) => s.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean);
+
+  // ---- session ----
+  function showLogin(msg = "") {
+    state.me = null;
+    $("app").hidden = true; $("login-form").hidden = false;
+    for (const id of ["who", "logout", "change-pw"]) $(id).hidden = true;
+    $("login-err").textContent = msg;
+    $("login-email").focus();
+  }
+
+  function showApp(me) {
+    state.me = me;
+    $("login-form").hidden = true; $("app").hidden = false;
+    $("who").textContent = `${me.email} · ${me.role}`;
+    for (const id of ["who", "logout", "change-pw"]) $(id).hidden = false;
+    for (const n of document.querySelectorAll(".admin-only")) n.hidden = me.role !== "admin";
+    selectTab(state.tab);
+  }
+
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("login-err").textContent = "";
+    try {
+      const me = await call("POST", "/auth/login", { email: $("login-email").value, password: $("login-pw").value });
+      $("login-pw").value = "";
+      showApp(me);
+    } catch (err) { $("login-err").textContent = err.message; }
+  });
+  $("logout").addEventListener("click", async () => { await call("POST", "/auth/logout").catch(() => {}); showLogin(); });
+
+  // ---- tabs ----
+  function selectTab(tab) {
+    state.tab = tab;
+    for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-selected", b.dataset.tab === tab);
+    for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== tab;
+    if (tab === "keys") guarded(loadKeys);
+    if (tab === "logs") guarded(async () => { await loadKeyOptions(); await Promise.all([loadUsage(), loadLogs()]); });
+    if (tab === "users") guarded(loadUsers);
+  }
+  for (const b of document.querySelectorAll("[data-tab]")) b.addEventListener("click", () => selectTab(b.dataset.tab));
+  for (const b of document.querySelectorAll("dialog [data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
+
+  // ---- keys ----
+  function statusPill(s) { return el("span", { class: `pill ${s === "active" ? "ok" : s === "expired" ? "warn" : "bad"}` }, s); }
+
+  async function loadKeys() {
+    state.keys = await call("GET", "/admin/api/keys");
+    const showRevoked = $("show-revoked").checked;
+    const body = $("keys");
+    body.replaceChildren();
+    const rows = state.keys.filter((k) => showRevoked || k.status !== "revoked");
+    if (!rows.length) body.append(el("tr", {}, el("td", { colspan: 7, class: "empty" }, "No API keys yet.")));
+    const isAdmin = state.me.role === "admin";
+    for (const k of rows) {
+      state.defaultRate = k.rate_limit_per_minute == null ? k.effective_rate_limit_per_minute : state.defaultRate;
+      const grants = el("td", { class: "stack" },
+        el("div", {}, ...k.scopes.split(" ").map((s) => el("span", { class: "chip" }, s))),
+        el("div", { class: "sub" }, `${nf.format(k.effective_rate_limit_per_minute)}/min${k.rate_limit_per_minute == null ? " (default)" : ""} · ${k.daily_quota ? nf.format(k.daily_quota) + "/day" : "no daily cap"}`),
+        k.expires_at ? el("div", { class: "sub" }, `Expires ${when(k.expires_at)}`) : null,
+      );
+      const from = el("td", { class: "stack" },
+        k.allowed_origins.length ? el("div", {}, ...k.allowed_origins.map((o) => el("span", { class: "chip" }, o))) : el("div", { class: "sub" }, "No websites"),
+        el("div", { class: "sub" }, k.allowed_ips.length ? `IPs: ${k.allowed_ips.join(", ")}` : "Any IP"),
+      );
+      const usage = k.daily_quota ? `${nf.format(k.requests_today)} / ${nf.format(k.daily_quota)}` : nf.format(k.requests_today);
+      const actions = el("td", { class: "actions" },
+        el("button", { class: "small", type: "button", onclick: () => viewLogsFor(k.id) }, "Logs"),
+        isAdmin && k.status !== "revoked" ? [" ", el("button", { class: "small", type: "button", onclick: () => openKeyDialog(k) }, "Edit"),
+          " ", el("button", { class: "small danger", type: "button", onclick: () => revokeKey(k) }, "Revoke")] : null,
+      );
+      body.append(el("tr", {},
+        el("td", {}, el("div", {}, k.name), el("div", { class: "sub mono" }, `${k.key_prefix}…`),
+          k.notes ? el("div", { class: "sub" }, k.notes) : null,
+          el("div", { class: "sub" }, `Created ${when(k.created_at)}${k.created_by ? " by " + k.created_by : ""}`)),
+        el("td", {}, statusPill(k.status)),
+        grants, from,
+        el("td", { class: "num" }, usage),
+        el("td", { title: when(k.last_used_at) }, ago(k.last_used_at)),
+        actions,
+      ));
+    }
+  }
+  $("show-revoked").addEventListener("change", () => guarded(loadKeys));
+
+  let editing = null;
+  function openKeyDialog(k = null) {
+    editing = k;
+    $("key-title").textContent = k ? `Edit ${k.name}` : "New API key";
+    $("key-save").textContent = k ? "Save" : "Create key";
+    $("k-name").value = k?.name || "";
+    $("k-notes").value = k?.notes || "";
+    $("k-cost").checked = !!k?.scopes.includes("read:cost");
+    $("k-rate").value = k?.rate_limit_per_minute ?? "";
+    $("k-rate-hint").textContent = state.defaultRate ? `Empty = default (${state.defaultRate}/min)` : "Empty = server default";
+    $("k-quota").value = k?.daily_quota ?? "";
+    $("k-origins").value = (k?.allowed_origins || []).join("\n");
+    $("k-ips").value = (k?.allowed_ips || []).join("\n");
+    $("k-expires").value = k?.expires_at ? k.expires_at.slice(0, 10) : "";
+    $("key-err").textContent = "";
+    $("key-dialog").showModal();
+    $("k-name").focus();
+  }
+  $("new-key").addEventListener("click", () => openKeyDialog());
+
+  $("key-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const num = (v) => (v === "" ? null : Number(v));
+    const body = {
+      name: $("k-name").value.trim(),
+      notes: $("k-notes").value.trim() || null,
+      scopes: $("k-cost").checked ? "read read:cost" : "read",
+      rate_limit_per_minute: num($("k-rate").value),
+      daily_quota: num($("k-quota").value),
+      allowed_origins: lines($("k-origins").value),
+      allowed_ips: lines($("k-ips").value),
+      // A date means "valid through that day" (UTC)
+      expires_at: $("k-expires").value ? `${$("k-expires").value}T23:59:59Z` : null,
+    };
+    try {
+      if (editing) {
+        await call("PATCH", `/admin/api/keys/${editing.id}`, body);
+        $("key-dialog").close();
+      } else {
+        const created = await call("POST", "/admin/api/keys", body);
+        $("key-dialog").close();
+        $("secret").value = created.api_key;
+        $("secret-browser-warn").hidden = !created.allowed_origins.length;
+        $("secret-dialog").showModal();
+        $("secret").select();
+      }
+      await loadKeys();
+    } catch (err) {
+      if (err instanceof AuthError) { $("key-dialog").close(); showLogin(); } else $("key-err").textContent = err.message;
+    }
+  });
+
+  $("copy-secret").addEventListener("click", async () => {
+    await navigator.clipboard.writeText($("secret").value).catch(() => $("secret").select());
+    $("copy-secret").textContent = "Copied";
+    setTimeout(() => ($("copy-secret").textContent = "Copy"), 1500);
+  });
+  $("secret-dialog").addEventListener("close", () => { $("secret").value = ""; });
+
+  function revokeKey(k) {
+    if (!confirm(`Revoke "${k.name}" (${k.key_prefix}…)? Anything using it stops working immediately. This cannot be undone.`)) return;
+    guarded(async () => { await call("POST", `/admin/api/keys/${k.id}/revoke`); await loadKeys(); });
+  }
+
+  // ---- access log ----
+  async function loadKeyOptions() {
+    if (!state.keys.length) state.keys = await call("GET", "/admin/api/keys");
+    const sel = $("f-client");
+    const current = sel.value;
+    sel.replaceChildren(el("option", { value: "" }, "All keys"),
+      ...state.keys.map((k) => el("option", { value: k.id }, `${k.name} (${k.key_prefix}…)${k.status === "revoked" ? " · revoked" : ""}`)));
+    sel.value = current;
+  }
+
+  function viewLogsFor(id) {
+    $("f-client").value = String(id);
+    $("f-kind").value = "api";
+    state.logPage = 1;
+    selectTab("logs");
+  }
+
+  async function loadUsage() {
+    const rows = await call("GET", "/admin/api/access-logs/usage");
+    const body = $("usage");
+    body.replaceChildren();
+    if (!rows.length) body.append(el("tr", {}, el("td", { colspan: 6, class: "empty" }, "No API requests in the last 24 hours.")));
+    for (const r of rows) {
+      body.append(el("tr", {},
+        el("td", {}, r.client_name || (r.client_id ? `#${r.client_id}` : el("span", { class: "sub" }, "No / invalid key"))),
+        el("td", { class: "num" }, nf.format(r.requests)),
+        el("td", { class: `num ${r.denied ? "s4" : ""}` }, nf.format(r.denied)),
+        el("td", { class: `num ${r.errors ? "s5" : ""}` }, nf.format(r.errors)),
+        el("td", { class: "num" }, r.avg_ms),
+        el("td", { title: when(r.last_seen) }, ago(r.last_seen)),
+      ));
+    }
+  }
+
+  async function loadLogs() {
+    const p = new URLSearchParams({ page: state.logPage, limit: LOG_PAGE });
+    const add = (k, v) => { if (v) p.set(k, v); };
+    add("client_id", $("f-client").value);
+    add("kind", $("f-kind").value);
+    add("status", $("f-status").value);
+    add("path", $("f-path").value.trim());
+    add("ip", $("f-ip").value.trim());
+    if ($("f-since").value) p.set("since", new Date($("f-since").value).toISOString());
+    const page = await call("GET", `/admin/api/access-logs?${p}`);
+    const body = $("logs");
+    body.replaceChildren();
+    if (!page.data.length) body.append(el("tr", {}, el("td", { colspan: 6, class: "empty" }, "No requests match.")));
+    for (const r of page.data) {
+      const who = r.client_name ? el("span", {}, r.client_name, el("div", { class: "sub" }, "API key"))
+        : r.user_email ? el("span", {}, r.user_email, el("div", { class: "sub" }, "Console"))
+        : el("span", { class: "sub" }, "Anonymous");
+      body.append(el("tr", {},
+        el("td", { style: "white-space:nowrap" }, when(r.ts)),
+        el("td", {}, who),
+        el("td", {}, el("span", { class: "mono" }, `${r.method} ${r.path}${r.query ? "?" + r.query : ""}`),
+          r.error ? el("div", { class: "sub s4" }, r.error) : null),
+        el("td", { class: `num s${String(r.status)[0]}` }, r.status),
+        el("td", { class: "num" }, r.duration_ms),
+        el("td", {}, el("div", { class: "mono" }, r.ip || "–"),
+          r.origin ? el("div", { class: "sub" }, r.origin) : null,
+          r.user_agent ? el("div", { class: "sub", title: r.user_agent }, r.user_agent.slice(0, 40) + (r.user_agent.length > 40 ? "…" : "")) : null),
+      ));
+    }
+    const from = page.total ? (page.page - 1) * page.limit + 1 : 0;
+    const to = Math.min(page.page * page.limit, page.total);
+    $("log-info").textContent = `${nf.format(from)}–${nf.format(to)} of ${nf.format(page.total)}`;
+    $("log-prev").disabled = page.page <= 1;
+    $("log-next").disabled = to >= page.total;
+  }
+  $("log-filters").addEventListener("submit", (e) => { e.preventDefault(); state.logPage = 1; guarded(loadLogs); });
+  for (const id of ["f-client", "f-kind", "f-status"]) $(id).addEventListener("change", () => $("log-filters").requestSubmit());
+  $("logs-refresh").addEventListener("click", () => guarded(() => Promise.all([loadUsage(), loadLogs()])));
+  $("log-prev").addEventListener("click", () => { state.logPage -= 1; guarded(loadLogs); });
+  $("log-next").addEventListener("click", () => { state.logPage += 1; guarded(loadLogs); });
+
+  // ---- users ----
+  async function loadUsers() {
+    const users = await call("GET", "/admin/api/users");
+    const isAdmin = state.me.role === "admin";
+    const body = $("users");
+    body.replaceChildren();
+    for (const u of users) {
+      const self = u.id === state.me.id;
+      const role = isAdmin && !self
+        ? el("select", { "aria-label": `Role for ${u.email}`, onchange: (e) => patchUser(u, { role: e.target.value }) },
+            ...["admin", "viewer"].map((r) => el("option", { value: r, selected: r === u.role }, r)))
+        : u.role;
+      body.append(el("tr", {},
+        el("td", {}, u.name || u.email, u.name ? el("div", { class: "sub" }, u.email) : null, self ? el("div", { class: "sub" }, "You") : null),
+        el("td", {}, role),
+        el("td", {}, el("span", { class: `pill ${u.active ? "ok" : "bad"}` }, u.active ? "active" : "disabled")),
+        el("td", { title: when(u.last_login_at) }, ago(u.last_login_at)),
+        el("td", { class: "actions" }, isAdmin && !self ? [
+          el("button", { class: "small", type: "button", onclick: () => openPw(u) }, "Reset password"), " ",
+          el("button", { class: `small ${u.active ? "danger" : ""}`, type: "button",
+            onclick: () => { if (!u.active || confirm(`Disable ${u.email}? They are signed out immediately.`)) patchUser(u, { active: !u.active }); } },
+            u.active ? "Disable" : "Enable"),
+        ] : null),
+      ));
+    }
+  }
+  function patchUser(u, body) { guarded(async () => { await call("PATCH", `/admin/api/users/${u.id}`, body); await loadUsers(); }); }
+
+  $("new-user").addEventListener("click", () => {
+    $("user-form").reset(); $("user-err").textContent = ""; $("user-dialog").showModal(); $("u-email").focus();
+  });
+  $("user-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await call("POST", "/admin/api/users", { email: $("u-email").value, name: $("u-name").value, role: $("u-role").value, password: $("u-pw").value });
+      $("user-dialog").close();
+      await loadUsers();
+    } catch (err) { $("user-err").textContent = err.message; }
+  });
+
+  let pwTarget = null;  // null = my own password
+  function openPw(u = null) {
+    pwTarget = u;
+    $("pw-form").reset(); $("pw-err").textContent = "";
+    $("pw-title").textContent = u ? `Reset password for ${u.email}` : "Change password";
+    $("pw-current-field").hidden = !!u;
+    $("pw-current").required = !u;
+    $("pw-dialog").showModal();
+  }
+  $("change-pw").addEventListener("click", () => openPw());
+  $("pw-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      if (pwTarget) await call("PATCH", `/admin/api/users/${pwTarget.id}`, { password: $("pw-new").value });
+      else await call("POST", "/auth/password", { current_password: $("pw-current").value, new_password: $("pw-new").value });
+      $("pw-dialog").close();
+    } catch (err) { $("pw-err").textContent = err.message; }
+  });
+
+  // ---- start ----
+  call("GET", "/auth/me").then(showApp).catch(() => showLogin());
+})();
+</script>
+</body>
+</html>

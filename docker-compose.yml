@@ -1,0 +1,66 @@
+x-app: &app
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql+psycopg://cin7:cin7@db:5432/cin7
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cin7
+      POSTGRES_PASSWORD: cin7
+      POSTGRES_DB: cin7
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cin7 -d cin7"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: python -m app.cli init-db
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: python -m app.worker
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"
+    environment:
+      DATABASE_URL: postgresql+psycopg://cin7:cin7@db:5432/cin7_test
+    volumes:
+      - ./tests:/code/tests:ro
+      - ./app:/code/app:ro
+    command: python -m pytest -q -p no:cacheprovider tests
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

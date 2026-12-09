@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cin7 Mirror · Item summary</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #667085; --line: #e4e7ec;
+    --accent: #2f6fde; --ok: #16794a; --ok-bg: #e7f6ee; --warn: #9a5b00; --warn-bg: #fff4e0;
+    --bad: #b42318; --bad-bg: #fdecea; --chip: #f1f3f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --panel: #171b21; --text: #e6e9ee; --muted: #98a2b3; --line: #2a3039;
+      --accent: #6b9cff; --ok: #5fd39a; --ok-bg: #12301f; --warn: #f5b754; --warn-bg: #33270f;
+      --bad: #ff8a80; --bad-bg: #3a1714; --chip: #222831;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header .spacer { flex: 1; }
+  a { color: var(--accent); text-decoration: none; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 48px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 550; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  button, input, select { font: inherit; color: inherit; }
+  button { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input, select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .notice { padding: 12px 16px; margin-bottom: 16px; border-radius: 10px; font-size: 13.5px; }
+  .notice.warn { background: var(--warn-bg); color: var(--warn); }
+  .notice.bad { background: var(--bad-bg); color: var(--bad); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { padding: 14px 16px; }
+  .tile .label { color: var(--muted); font-size: 12.5px; }
+  .tile .value { font-size: 26px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .value.bad { color: var(--bad); }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  details.panel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 14px 16px; font-size: 14px; font-weight: 650; user-select: none; }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.panel[open] > summary::before { transform: rotate(90deg); }
+  details.panel[open] > summary { border-bottom: 1px solid var(--line); }
+  details.panel > summary .count { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  details.panel > summary:hover { color: var(--accent); }
+  h2 { font-size: 14px; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 650; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 550; font-size: 12.5px; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .sub { color: var(--muted); font-size: 12.5px; }
+  .chip { display: inline-block; background: var(--chip); border-radius: 6px; padding: 1px 7px; margin: 1px 4px 1px 0; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .zero { color: var(--bad); font-weight: 600; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .toolbar input[type=search] { flex: 1; min-width: 200px; }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; color: var(--muted); font-size: 13px; }
+  .empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); padding: 22px; width: min(440px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h3 { margin: 0 0 6px; font-size: 16px; }
+  dialog p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  dialog code { background: var(--chip); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  dialog input { width: 100%; margin-bottom: 12px; }
+  dialog .err { color: var(--bad); font-size: 13px; margin: -4px 0 10px; min-height: 1em; }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cin7 Mirror · Item summary</h1>
+  <span id="sync-pill" class="pill warn">Loading…</span>
+  <span class="spacer"></span>
+  <a href="/admin">Admin</a>
+  <a href="/docs">API docs</a>
+  <button id="refresh" type="button">Refresh</button>
+  <button id="change-key" type="button">Change key</button>
+</header>
+
+<main>
+  <div id="notice" hidden></div>
+
+  <section class="tiles" aria-label="Totals">
+    <div class="panel tile"><div class="label">Products</div><div class="value" id="t-products">–</div></div>
+    <div class="panel tile"><div class="label">SKUs</div><div class="value" id="t-skus">–</div></div>
+    <div class="panel tile"><div class="label">Units on hand</div><div class="value" id="t-onhand">–</div></div>
+    <div class="panel tile"><div class="label">Units available</div><div class="value" id="t-available">–</div></div>
+    <div class="panel tile"><div class="label">SKUs out of stock</div><div class="value" id="t-oos">–</div></div>
+    <div class="panel tile"><div class="label">Branches</div><div class="value" id="t-branches">–</div></div>
+  </section>
+
+  <div class="grid2">
+    <details class="panel" id="branches-panel">
+      <summary>Stock by branch <span class="count" id="branches-count"></span></summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Branch</th><th class="num">SKUs in stock</th><th class="num">On hand</th><th class="num">Available</th></tr></thead>
+          <tbody id="branches"><tr><td colspan="4" class="empty">–</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+
+    <section class="panel">
+      <h2>Items</h2>
+      <form class="toolbar" id="search-form">
+        <input type="search" id="q" placeholder="Search SKU, barcode, style code or product name" aria-label="Search items">
+        <select id="stock-filter" aria-label="Stock filter">
+          <option value="">All stock</option>
+          <option value="true">In stock</option>
+          <option value="false">Out of stock</option>
+        </select>
+        <button class="primary" type="submit">Search</button>
+      </form>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>SKU</th><th>Product</th><th>Prices</th><th class="num">Available</th><th class="num">On hand</th></tr></thead>
+          <tbody id="items"><tr><td colspan="5" class="empty">–</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="page-info"></span>
+        <span><button id="prev" type="button" disabled>‹ Prev</button> <button id="next" type="button" disabled>Next ›</button></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="key-dialog">
+  <form method="dialog" id="key-form">
+    <h3>Enter API key</h3>
+    <p>Data on this page comes from the protected API. Keys are created in
+      the <a href="/admin">admin console</a>. It is stored only in this browser.</p>
+    <input id="key-input" type="password" autocomplete="off" placeholder="c7k_…" required>
+    <div class="err" id="key-err"></div>
+    <div class="actions"><button class="primary" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const KEY_STORE = "cin7-mirror-api-key";
+  const PAGE_SIZE = 50;
+  const $ = (id) => document.getElementById(id);
+  const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+  const money = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const state = { page: 1, q: "", inStock: "" };
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v; else node.setAttribute(k, v);
+    }
+    for (const c of children) if (c != null) node.append(c instanceof Node ? c : String(c));
+    return node;
+  }
+
+  class AuthError extends Error {}
+
+  async function api(path) {
+    const key = localStorage.getItem(KEY_STORE);
+    if (!key) throw new AuthError("No API key");
+    const res = await fetch(path, { headers: { "X-API-Key": key } });
+    if (res.status === 401) throw new AuthError("API key rejected");
+    if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+    return res.json();
+  }
+
+  function askForKey(message = "") {
+    $("key-err").textContent = message;
+    $("key-input").value = "";
+    const dlg = $("key-dialog");
+    if (!dlg.open) dlg.showModal();
+    $("key-input").focus();
+  }
+
+  function timeAgo(iso) {
+    const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins} min ago`;
+    const h = Math.round(mins / 60);
+    return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+  }
+
+  function showNotice(kind, text) {
+    const n = $("notice");
+    n.className = `notice ${kind}`;
+    n.textContent = text;
+    n.hidden = !text;
+  }
+
+  function renderStatus(s) {
+    const pill = $("sync-pill");
+    if (!s.data_as_of) {
+      pill.className = "pill bad"; pill.textContent = "Not synced yet";
+    } else {
+      pill.className = s.stale ? "pill warn" : "pill ok";
+      pill.textContent = `${s.stale ? "Stale · " : ""}Data as of ${timeAgo(s.data_as_of)}`;
+      pill.title = new Date(s.data_as_of).toLocaleString();
+    }
+    const last = s.last_run;
+    if (last && last.status === "failed") {
+      showNotice("bad", `Last sync (${last.kind}, ${timeAgo(last.started_at)}) failed: ${last.error || "unknown error"}`);
+    } else if (last && last.status === "running") {
+      showNotice("warn", `A ${last.kind} sync is running (started ${timeAgo(last.started_at)}).`);
+    } else {
+      showNotice("", "");
+    }
+  }
+
+  function renderSummary(sum) {
+    $("t-products").textContent = nf.format(sum.products);
+    $("t-skus").textContent = nf.format(sum.skus);
+    $("t-onhand").textContent = nf.format(sum.units_on_hand);
+    $("t-available").textContent = nf.format(sum.units_available);
+    $("t-oos").textContent = nf.format(sum.skus_out_of_stock);
+    $("t-oos").classList.toggle("bad", sum.skus_out_of_stock > 0);
+    $("t-branches").textContent = nf.format(sum.branches);
+    $("branches-count").textContent = `(${nf.format(sum.by_branch.length)})`;
+
+    const body = $("branches");
+    body.replaceChildren();
+    if (!sum.by_branch.length) {
+      body.append(el("tr", {}, el("td", { colspan: 4, class: "empty" }, "No stock data yet.")));
+      return;
+    }
+    for (const b of sum.by_branch) {
+      body.append(el("tr", {},
+        el("td", {}, b.branch_name || `Branch ${b.branch_id}`),
+        el("td", { class: "num" }, nf.format(b.skus_in_stock)),
+        el("td", { class: "num" }, nf.format(b.on_hand)),
+        el("td", { class: "num" }, nf.format(b.available)),
+      ));
+    }
+  }
+
+  function renderItems(page) {
+    const body = $("items");
+    body.replaceChildren();
+    if (!page.data.length) {
+      const msg = state.q || state.inStock ? "No items match this search." : "No items yet. They appear after the first successful sync.";
+      body.append(el("tr", {}, el("td", { colspan: 5, class: "empty" }, msg)));
+    }
+    for (const it of page.data) {
+      const prices = el("td");
+      const entries = Object.entries(it.prices);
+      if (!entries.length) prices.append(el("span", { class: "sub" }, "–"));
+      for (const [name, value] of entries) {
+        prices.append(el("span", { class: "chip" }, `${name} ${value == null ? "–" : money.format(value)}`));
+      }
+      const avail = Number(it.available) || 0;
+      body.append(el("tr", {},
+        el("td", {}, it.sku || "–", el("div", { class: "sub" }, it.barcode || "")),
+        el("td", {}, it.product_name || "–",
+          el("div", { class: "sub" }, [it.option, it.brand, it.category].filter(Boolean).join(" · "))),
+        prices,
+        el("td", { class: `num${avail <= 0 ? " zero" : ""}` }, nf.format(avail)),
+        el("td", { class: "num" }, nf.format(it.on_hand || 0)),
+      ));
+    }
+    const from = page.total ? (page.page - 1) * page.limit + 1 : 0;
+    const to = Math.min(page.page * page.limit, page.total);
+    $("page-info").textContent = `${nf.format(from)}–${nf.format(to)} of ${nf.format(page.total)} items`;
+    $("prev").disabled = page.page <= 1;
+    $("next").disabled = to >= page.total;
+  }
+
+  async function loadItems() {
+    const params = new URLSearchParams({ page: state.page, limit: PAGE_SIZE });
+    if (state.q) params.set("q", state.q);
+    if (state.inStock) params.set("in_stock", state.inStock);
+    renderItems(await api(`/v1/items?${params}`));
+  }
+
+  async function loadAll() {
+    try {
+      const [status, sum] = await Promise.all([api("/v1/sync/status"), api("/v1/summary")]);
+      renderStatus(status);
+      renderSummary(sum);
+      await loadItems();
+    } catch (e) {
+      if (e instanceof AuthError) {
+        askForKey(e.message === "No API key" ? "" : "That key was rejected. Check it or create a new one.");
+      } else {
+        showNotice("bad", `Could not load data: ${e.message}`);
+      }
+    }
+  }
+
+  async function guarded(fn) {
+    try { await fn(); } catch (e) {
+      if (e instanceof AuthError) askForKey("That key was rejected."); else showNotice("bad", e.message);
+    }
+  }
+
+  $("key-form").addEventListener("submit", () => {
+    const key = $("key-input").value.trim();
+    if (key) { localStorage.setItem(KEY_STORE, key); loadAll(); }
+  });
+  $("change-key").addEventListener("click", () => askForKey());
+  $("refresh").addEventListener("click", loadAll);
+  $("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.q = $("q").value.trim();
+    state.inStock = $("stock-filter").value;
+    state.page = 1;
+    guarded(loadItems);
+  });
+  $("stock-filter").addEventListener("change", () => $("search-form").requestSubmit());
+  $("prev").addEventListener("click", () => { state.page -= 1; guarded(loadItems); });
+  $("next").addEventListener("click", () => { state.page += 1; guarded(loadItems); });
+
+  // Allow /#key=c7k_... (the fragment never reaches the server); store it and clean the URL.
+  const fromHash = new URLSearchParams(location.hash.slice(1)).get("key");
+  if (fromHash) {
+    localStorage.setItem(KEY_STORE, fromHash);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  loadAll();
+  setInterval(() => { if (!$("key-dialog").open && localStorage.getItem(KEY_STORE)) loadAll(); }, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
